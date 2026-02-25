@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MeatERP 🥩</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0e;--bg2:#121219;--bg3:#1a1a24;--bg4:#22222e;
+  --border:#252535;--border2:#353548;
+  --accent:#e84d00;--accent2:#ff6b2b;--accent3:#ffaa80;
+  --text:#eeeef8;--text2:#6868a0;--text3:#363660;
+  --green:#00cc80;--yellow:#ffb800;--red:#ff3355;
+  --blue:#4a9eff;--purple:#9b5fff;--gold:#ffd700;--cyan:#00d4ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;font-size:14px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+#login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 20% 30%,rgba(232,77,0,.15) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 70%,rgba(0,204,128,.07) 0%,transparent 50%),var(--bg);z-index:9999}
+.lb{width:420px}
+.lbrand{text-align:center;margin-bottom:28px}
+.lbrand .lico{font-size:50px;display:block;animation:fl 3s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.lbrand h1{font-size:32px;font-weight:800;background:linear-gradient(120deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lbrand p{color:var(--text2);font-size:11px;font-family:'Space Mono',monospace;margin-top:2px}
+.lcard{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+select option{background:var(--bg3)}
+.field textarea{resize:vertical;min-height:52px}
+.field input[readonly]{opacity:.6;cursor:not-allowed}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.bp{background:var(--accent);color:#fff}.bp:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 5px 18px rgba(232,77,0,.38)}
+.bg{background:transparent;color:var(--text2);border:1px solid var(--border)}.bg:hover{border-color:var(--border2);color:var(--text)}
+.bsm{padding:5px 12px;font-size:12px;border-radius:7px}
+.bxs{padding:3px 8px;font-size:11px;border-radius:6px}
+.bgreen{background:rgba(0,204,128,.12);color:var(--green);border:1px solid rgba(0,204,128,.22)}.bgreen:hover{background:rgba(0,204,128,.22)}
+.bred{background:rgba(255,51,85,.12);color:var(--red);border:1px solid rgba(255,51,85,.22)}.bred:hover{background:rgba(255,51,85,.22)}
+.bblue{background:rgba(74,158,255,.12);color:var(--blue);border:1px solid rgba(74,158,255,.22)}.bblue:hover{background:rgba(74,158,255,.22)}
+.byellow{background:rgba(255,184,0,.12);color:var(--yellow);border:1px solid rgba(255,184,0,.22)}.byellow:hover{background:rgba(255,184,0,.22)}
+.bfull{width:100%}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+#app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:232px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sbrand{padding:15px 16px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sbrand .s2ico{font-size:22px}
+.sbrand .snm{font-size:15px;font-weight:800;letter-spacing:-.5px}
+.sbrand .snm span{color:var(--accent2)}
+.nsec{padding:12px 14px 3px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;font-family:'Space Mono',monospace}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 11px;margin:1px 7px;border-radius:7px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:600;transition:all .14s;position:relative}
+.ni:hover{background:var(--bg3);color:var(--text)}
+.ni.active{background:rgba(232,77,0,.12);color:var(--accent2)}
+.ni.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:54%;background:var(--accent);border-radius:2px}
+.nico{width:17px;text-align:center;font-size:13px;flex-shrink:0}
+.ni .nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:10px;font-family:'Space Mono',monospace}
+.sfooter{margin-top:auto;padding:10px;border-top:1px solid var(--border)}
+.upill{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:9px}
+.uav{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0}
+.udet{flex:1;min-width:0}
+.unm{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.url{font-size:10px;color:var(--text2);font-family:'Space Mono',monospace}
+.ulout{cursor:pointer;color:var(--text3);font-size:14px;padding:3px;border-radius:5px;transition:color .15s;flex-shrink:0}
+.ulout:hover{color:var(--red)}
+.main{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg)}
+.page{display:none;padding:22px;animation:fi .2s ease}
+.page.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.ptitle{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.psub{font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;margin-top:2px}
+.pacts{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;gap:11px;margin-bottom:14px}
+.s4{grid-template-columns:repeat(4,1fr)}.s3{grid-template-columns:repeat(3,1fr)}.s2{grid-template-columns:repeat(2,1fr)}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:15px;position:relative;overflow:hidden;transition:border-color .2s}
+.stat:hover{border-color:var(--border2)}
+.sglow{position:absolute;top:-18px;right:-18px;width:65px;height:65px;border-radius:50%;filter:blur(22px);opacity:.28}
+.sico{font-size:18px;margin-bottom:7px}
+.sval{font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.slbl{font-size:10px;color:var(--text2);margin-top:3px;font-family:'Space Mono',monospace}
+.ssub{font-size:11px;color:var(--text3);margin-top:2px;font-family:'Space Mono',monospace}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.chead{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px}
+.cbody{padding:15px}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:8px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;font-family:'Space Mono',monospace;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:8px 12px;border-bottom:1px solid rgba(37,37,53,.6);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.013)}
+.tr{text-align:right}.tc{text-align:center}
+.acts{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;font-family:'Space Mono',monospace;white-space:nowrap}
+.b-g{background:rgba(0,204,128,.1);color:var(--green);border:1px solid rgba(0,204,128,.22)}
+.b-y{background:rgba(255,184,0,.1);color:var(--yellow);border:1px solid rgba(255,184,0,.22)}
+.b-r{background:rgba(255,51,85,.1);color:var(--red);border:1px solid rgba(255,51,85,.22)}
+.b-b{background:rgba(74,158,255,.1);color:var(--blue);border:1px solid rgba(74,158,255,.22)}
+.b-p{background:rgba(155,95,255,.1);color:var(--purple);border:1px solid rgba(155,95,255,.22)}
+.b-o{background:rgba(255,107,43,.1);color:var(--accent2);border:1px solid rgba(255,107,43,.22)}
+.b-m{background:rgba(104,104,160,.1);color:var(--text2);border:1px solid rgba(104,104,160,.22)}
+.b-c{background:rgba(0,212,255,.1);color:var(--cyan);border:1px solid rgba(0,212,255,.22)}
+.b-gold{background:rgba(255,215,0,.1);color:var(--gold);border:1px solid rgba(255,215,0,.22)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;animation:mi .2s cubic-bezier(.34,1.56,.64,1)}
+.mlg{width:820px}
+@keyframes mi{from{opacity:0;transform:scale(.93) translateY(12px)}}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mtitle{font-size:16px;font-weight:800}
+.mx{cursor:pointer;color:var(--text2);font-size:18px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .14s}
+.mx:hover{background:var(--bg3);color:var(--text)}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg .full{grid-column:1/-1}
+.fg3{grid-template-columns:1fr 1fr 1fr}
+.ihdr{display:flex;align-items:center;justify-content:space-between;margin:13px 0 7px}
+.ihdr b{font-size:13px}
+.irow{display:grid;gap:6px;align-items:center;margin-bottom:6px}
+.irow select,.irow input{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-family:'Syne',sans-serif;font-size:12px;width:100%;outline:none;transition:border-color .14s}
+.irow select:focus,.irow input:focus{border-color:var(--accent)}
+.infobox{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 14px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.6}
+.infobox b{color:var(--text)}
+.alert{padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:11px}
+.ar{background:rgba(255,51,85,.1);border:1px solid rgba(255,51,85,.25);color:#ff7a99}
+.ag{background:rgba(0,204,128,.1);border:1px solid rgba(0,204,128,.25);color:#5effc7}
+.empty{text-align:center;padding:48px 20px;color:var(--text2)}
+.eico{font-size:40px;margin-bottom:9px;opacity:.32}
+.etxt{font-size:14px;font-weight:600}
+.esub{font-size:12px;color:var(--text3);margin-top:3px}
+.row2{display:flex;gap:12px;margin-bottom:12px}
+.col{flex:1;min-width:0}
+.mono{font-family:'Space Mono',monospace}
+.g{color:var(--green)}.r{color:var(--red)}.y{color:var(--yellow)}.a{color:var(--accent2)}.muted{color:var(--text2)}.bold{font-weight:700}
+.mb{margin-bottom:11px}.mt{margin-top:11px}
+.dgrid{display:grid;gap:9px;margin-bottom:13px}
+.dg3{grid-template-columns:repeat(3,1fr)}.dg4{grid-template-columns:repeat(4,1fr)}.dg2{grid-template-columns:1fr 1fr}
+.ditem{background:var(--bg3);border-radius:8px;padding:10px 12px}
+.dlbl{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;text-transform:uppercase;margin-bottom:3px}
+.dval{font-size:13px;font-weight:700}
+.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
+.ceo-hero{background:linear-gradient(135deg,rgba(232,77,0,.13),rgba(255,215,0,.07));border:1px solid rgba(255,215,0,.18);border-radius:13px;padding:20px 24px;margin-bottom:14px;display:flex;align-items:center;gap:16px}
+.ceo-crown{font-size:44px}
+.ceo-txt h2{font-size:20px;font-weight:800;background:linear-gradient(120deg,var(--gold),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ceo-txt p{font-size:11px;color:var(--text2);margin-top:2px;font-family:'Space Mono',monospace}
+.mtabs{display:flex;gap:3px;background:var(--bg3);border-radius:8px;padding:3px;margin-bottom:16px}
+.mtab{flex:1;padding:7px;text-align:center;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--text2);transition:all .15s}
+.mtab.active{background:var(--bg4);color:var(--text)}
+#toast{position:fixed;bottom:18px;right:18px;z-index:9999;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 16px;font-size:13px;font-weight:600;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:all .3s;opacity:0;transform:translateY(14px);pointer-events:none;max-width:360px}
+#toast.show{opacity:1;transform:translateY(0)}
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text2)}
+.loading::after{content:'';width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-left:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.api-err{background:rgba(255,51,85,.08);border:1px solid rgba(255,51,85,.2);border-radius:8px;padding:12px 16px;color:var(--red);font-size:12px;margin-bottom:12px}
+input[type=date]{color-scheme:dark}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+ <div class="lb">
+  <div class="lbrand">
+   <span class="lico">🥩</span>
+   <h1>MeatERP</h1>
+   <p id="api-url-label" style="color:var(--text3);font-size:10px;font-family:'Space Mono',monospace"></p>
+  </div>
+  <div class="lcard">
+   <div id="lerr" class="alert ar" style="display:none"></div>
+   <div class="field"><label>Email</label><input id="le" type="email" value="admin@meaterp.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+   <div class="field"><label>Parol</label><input id="lp" type="password" value="admin123" onkeydown="if(event.key==='Enter')doLogin()"></div>
+   <div class="field" style="margin-bottom:0">
+    <label>API Server URL</label>
+    <input id="api-url-input" type="url" placeholder="https://meaterp-api.railway.app" oninput="saveApiUrl()">
+   </div>
+   <div style="font-size:10px;color:var(--text3);margin-top:5px;font-family:'Space Mono',monospace">Railway backend URLini kiriting</div>
+   <button class="btn bp bfull" style="margin-top:14px" onclick="doLogin()" id="login-btn">Kirish →</button>
+  </div>
+ </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+ <aside class="sidebar">
+  <div class="sbrand"><span class="s2ico">🥩</span><span class="snm">Meat<span>ERP</span></span></div>
+  <div id="sid-nav"></div>
+  <div class="sfooter">
+   <div class="upill">
+    <div class="uav" id="uav">A</div>
+    <div class="udet"><div class="unm" id="unm">—</div><div class="url" id="url">—</div></div>
+    <span class="ulout" onclick="doLogout()" title="Chiqish">⏻</span>
+   </div>
+  </div>
+ </aside>
+ <main class="main">
+  <div class="page active" id="page-dashboard">
+   <div class="phead"><div><div class="ptitle">📊 Dashboard</div><div class="psub" id="dash-date"></div></div>
+    <button class="btn bg bsm" onclick="loadDashboard()">🔄 Yangilash</button></div>
+   <div class="stats s4" id="dash-stats"></div>
+   <div class="row2">
+    <div class="col"><div class="card"><div class="chead">💰 So'nggi sotuvlar</div><div id="dash-sales"></div></div></div>
+    <div class="col" style="max-width:320px"><div class="card"><div class="chead">⚠️ Kam qoldiq</div><div id="dash-alerts"></div></div></div>
+   </div>
+   <div class="row2">
+    <div class="col"><div class="card"><div class="chead">💳 Qarzdorlar (Top 5)</div><div id="dash-debtors"></div></div></div>
+    <div class="col"><div class="card"><div class="chead">📦 Ombor holati</div><div id="dash-wh"></div></div></div>
+   </div>
+  </div>
+
+  <div class="page" id="page-ceo-dashboard">
+   <div class="ceo-hero"><div class="ceo-crown">👑</div><div class="ceo-txt"><h2>CEO Dashboard</h2><p id="ceo-greet">—</p></div></div>
+   <div class="stats s4" id="ceo-stats"></div>
+   <div class="row2">
+    <div class="col"><div class="card"><div class="chead">💹 Oylik dinamika</div><div id="ceo-monthly"></div></div></div>
+    <div class="col"><div class="card"><div class="chead">💳 Qarzdorlik</div><div id="ceo-debts"></div></div></div>
+   </div>
+  </div>
+
+  <div class="page" id="page-products">
+   <div class="phead"><div><div class="ptitle">📦 Mahsulotlar</div></div>
+    <div class="pacts">
+     <input id="pq" placeholder="🔍 Qidirish..." oninput="renderProds()" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;width:180px">
+     <select id="pcat" onchange="renderProds()" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none">
+      <option value="">Hammasi</option><option value="LIVE">Tirik chorva</option><option value="RAW">Xom go'sht</option>
+      <option value="SEMI">Xom ashyo</option><option value="FINISHED">Tayyor</option><option value="PACKAGING">Qadoq</option>
+     </select>
+     <button class="btn bp bsm" onclick="openProdModal()">+ Qo'shish</button>
+    </div>
+   </div>
+   <div class="card"><div class="twrap"><div id="prod-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-warehouses">
+   <div class="phead"><div><div class="ptitle">🏭 Omborlar</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openWhModal()">+ Qo'shish</button></div></div>
+   <div class="card"><div class="twrap"><div id="wh-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-dealers">
+   <div class="phead"><div><div class="ptitle">🤝 Dillerlar</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openDealerModal()">+ Diller qo'shish</button></div></div>
+   <div class="card"><div class="twrap"><div id="dealer-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-suppliers">
+   <div class="phead"><div><div class="ptitle">🚛 Yetkazib beruvchilar</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openContactModal('supplier')">+ Qo'shish</button></div></div>
+   <div class="card"><div class="twrap"><div id="supp-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-customers">
+   <div class="phead"><div><div class="ptitle">👥 Mijozlar</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openContactModal('customer')">+ Qo'shish</button></div></div>
+   <div class="card"><div class="twrap"><div id="cust-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-purchases">
+   <div class="phead"><div><div class="ptitle">🛒 Xaridlar</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openPurchaseModal()">+ Yangi xarid</button></div></div>
+   <div class="card"><div class="twrap"><div id="pur-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-slaughter">
+   <div class="phead"><div><div class="ptitle">🔪 Sochish (1-Bosqich)</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openSlaughterModal()">+ Yangi sochish</button></div></div>
+   <div class="card"><div class="twrap"><div id="slaughter-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-production">
+   <div class="phead"><div><div class="ptitle">⚙️ Ishlab chiqarish (2-Bosqich)</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openBatchModal()">+ Yangi partiya</button></div></div>
+   <div class="card"><div class="twrap"><div id="batch-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-bom">
+   <div class="phead"><div><div class="ptitle">📋 Retseptlar (BOM)</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openBomModal()">+ Retsept yaratish</button></div></div>
+   <div class="card"><div class="twrap"><div id="bom-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-transfers">
+   <div class="phead"><div><div class="ptitle">🔄 Ombor o'tkazmalari</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openTransferModal()">+ Yangi o'tkazma</button></div></div>
+   <div class="card"><div class="twrap"><div id="tr-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-sales">
+   <div class="phead"><div><div class="ptitle">💰 Sotuvlar</div></div>
+    <div class="pacts">
+     <input id="salq" placeholder="🔍 Qidirish..." oninput="renderSales()" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;width:190px">
+     <button class="btn bp bsm" onclick="openSaleModal()">+ Hisob-faktura</button>
+    </div></div>
+   <div class="card"><div class="twrap"><div id="sales-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-debts">
+   <div class="phead"><div><div class="ptitle">💳 Qarzdorlik</div></div>
+    <div class="pacts"><button class="btn bblue bsm" onclick="openPaymentModal()">+ To'lov kiritish</button></div></div>
+   <div class="stats s3" id="debt-stats"></div>
+   <div class="card"><div class="twrap"><div id="debt-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-payments">
+   <div class="phead"><div><div class="ptitle">💵 To'lovlar tarixi</div></div></div>
+   <div class="card"><div class="twrap"><div id="pay-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-inventory">
+   <div class="phead"><div><div class="ptitle">🗃️ Inventory</div></div>
+    <div class="pacts">
+     <select id="inv-wh" onchange="renderInventory()" style="background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;min-width:160px">
+      <option value="">Barcha omborlar</option>
+     </select>
+    </div></div>
+   <div class="stats s3" id="inv-stats"></div>
+   <div class="card"><div class="twrap"><div id="inv-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-stock-report">
+   <div class="phead"><div><div class="ptitle">📈 Qoldiqlar hisoboti</div></div></div>
+   <div class="card"><div class="twrap"><div id="sr-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-sales-report">
+   <div class="phead"><div><div class="ptitle">💹 Sotuv hisoboti</div></div>
+    <div class="pacts">
+     <input type="date" id="rep-from" style="background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none">
+     <span class="muted">—</span>
+     <input type="date" id="rep-to" style="background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none">
+     <button class="btn bg bsm" onclick="renderSalesReport()">Ko'rish</button>
+    </div></div>
+   <div class="stats s4" id="rep-stats"></div>
+   <div class="row2 mt">
+    <div class="col"><div class="card"><div class="chead">Mahsulot bo'yicha</div><div id="rep-prod-tbl"></div></div></div>
+    <div class="col"><div class="card"><div class="chead">Kunlik sotuv</div><div id="rep-daily-tbl"></div></div></div>
+   </div>
+  </div>
+
+  <div class="page" id="page-users">
+   <div class="phead"><div><div class="ptitle">👤 Foydalanuvchilar</div></div>
+    <div class="pacts"><button class="btn bp bsm" onclick="openUserModal()">+ Qo'shish</button></div></div>
+   <div class="card"><div class="twrap"><div id="users-tbl"></div></div></div>
+  </div>
+
+  <div class="page" id="page-settings">
+   <div class="phead"><div><div class="ptitle">⚙️ Sozlamalar</div></div></div>
+   <div class="card"><div class="chead">🔗 API ulanish</div>
+    <div class="cbody">
+     <div class="field"><label>Backend API URL</label><input id="cfg-api" type="url" placeholder="https://meaterp-api.railway.app" oninput="saveApiUrl()"></div>
+     <button class="btn bg bsm" onclick="testConnection()">🔌 Ulanishni tekshirish</button>
+     <span id="conn-status" style="font-size:12px;color:var(--text2);margin-left:10px"></span>
+    </div>
+   </div>
+   <div class="card"><div class="chead">🤖 Telegram Bot</div>
+    <div class="cbody">
+     <div class="fg">
+      <div class="field full"><label>Bot Token</label><input id="tg-token" placeholder="••••••••"></div>
+      <div class="field full"><label>Default Chat ID</label><input id="tg-chat" placeholder="-100xxxxxxxxxx"></div>
+     </div>
+     <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn bgreen bsm" onclick="testTgBot()">🧪 Test</button>
+      <button class="btn bp bsm" onclick="saveTgSettings()">💾 Saqlash</button>
+      <span id="tg-status" style="font-size:12px;color:var(--text2)"></span>
+     </div>
+    </div>
+   </div>
+  </div>
+ </main>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeM()">
+ <div class="modal" id="mbox"><div id="mbody"></div></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  API LAYER
+// ═══════════════════════════════════════════
+let API_URL = localStorage.getItem('meaterp_api') || '';
+let TOKEN   = localStorage.getItem('meaterp_token') || '';
+let CU      = null; // current user
+
+// Cache (tez ishlash uchun)
+const CACHE = { products:[], warehouses:[], dealers:[], suppliers:[], customers:[] };
+
+function saveApiUrl(){
+  const v = (document.getElementById('api-url-input')?.value || document.getElementById('cfg-api')?.value || '').trim().replace(/\/$/,'');
+  API_URL = v;
+  localStorage.setItem('meaterp_api', v);
+  if(document.getElementById('api-url-label')) document.getElementById('api-url-label').textContent = v ? `🔗 ${v}` : '';
+  if(document.getElementById('cfg-api')) document.getElementById('cfg-api').value = v;
+  if(document.getElementById('api-url-input')) document.getElementById('api-url-input').value = v;
+}
+
+async function api(method, path, body){
+  if(!API_URL) { toast('❌ Avval API URL kiriting!'); throw new Error('API URL yo\'q'); }
+  const opts = {
+    method,
+    headers: { 'Content-Type':'application/json', ...(TOKEN ? {'Authorization':'Bearer '+TOKEN} : {}) }
+  };
+  if(body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch(API_URL + path, opts);
+    const data = await r.json();
+    if(!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+    return data;
+  } catch(e) {
+    if(e.message.includes('Failed to fetch')) throw new Error('Server bilan ulanib bo\'lmadi');
+    throw e;
+  }
+}
+
+const GET    = (p)       => api('GET',    p);
+const POST   = (p,b)     => api('POST',   p, b);
+const PUT    = (p,b)     => api('PUT',    p, b);
+const DELETE = (p)       => api('DELETE', p);
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+const fmt  = n => new Intl.NumberFormat('uz-UZ').format(Math.round(n||0));
+const fmtQ = n => +((n||0).toFixed(3)).toString().replace(/\.?0+$/,'');
+const fD   = d => d ? String(d).slice(0,10) : '—';
+const td   = () => new Date().toISOString().slice(0,10);
+const esc  = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const gV   = id => { const e=document.getElementById(id); return e?e.value:''; };
+const gP   = id => parseFloat(gV(id))||0;
+const empty = (ico,txt,sub='') => `<div class="empty"><div class="eico">${ico}</div><div class="etxt">${txt}</div>${sub?`<div class="esub">${sub}</div>`:''}</div>`;
+const loading = () => `<div class="loading">Yuklanmoqda</div>`;
+
+const CAT_LBL = {LIVE:'Tirik chorva',RAW:'Xom go\'sht',SEMI:'Xom ashyo',FINISHED:'Tayyor',PACKAGING:'Qadoq'};
+const CAT_CLS = {LIVE:'b-c',RAW:'b-o',SEMI:'b-b',FINISHED:'b-g',PACKAGING:'b-y'};
+const catB = cat => `<span class="badge ${CAT_CLS[cat]||'b-m'}">${CAT_LBL[cat]||cat}</span>`;
+
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;
+  el.style.borderColor=msg.startsWith('✅')?'rgba(0,204,128,.3)':msg.startsWith('🗑')?'rgba(104,104,160,.3)':'rgba(232,77,0,.3)';
+  el.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),4500);
+}
+function showM(html,lg){
+  document.getElementById('mbody').innerHTML=html;
+  document.getElementById('mbox').className='modal'+(lg?' mlg':'');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeM(){document.getElementById('overlay').classList.remove('open');}
+function setEl(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html;}
+
+// ═══════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════
+const ROLE_PAGES = {
+  ADMIN:     ['dashboard','dealers','products','warehouses','suppliers','customers','purchases','slaughter','production','bom','transfers','sales','debts','payments','inventory','stock-report','sales-report','users','settings'],
+  TECHNOLOG: ['dashboard','products','warehouses','purchases','slaughter','production','bom','transfers','inventory','stock-report'],
+  SALES:     ['dashboard','customers','dealers','sales','debts','payments','sales-report','stock-report'],
+  CEO:       ['ceo-dashboard','sales-report','stock-report','debts'],
+};
+const ROLE_HOME = {ADMIN:'dashboard',TECHNOLOG:'dashboard',SALES:'dashboard',CEO:'ceo-dashboard'};
+const ROLE_COLORS = {ADMIN:'rgba(232,77,0,.2)',TECHNOLOG:'rgba(74,158,255,.2)',SALES:'rgba(0,204,128,.2)',CEO:'rgba(255,215,0,.2)'};
+const ROLE_TC    = {ADMIN:'var(--accent2)',TECHNOLOG:'var(--blue)',SALES:'var(--green)',CEO:'var(--gold)'};
+
+async function doLogin(){
+  const email=gV('le'),pass=gV('lp');
+  if(!email||!pass){showLoginErr('Email va parolni kiriting');return;}
+  if(!API_URL){showLoginErr('API URL kiriting (pastki maydon)');return;}
+  const btn=document.getElementById('login-btn');
+  btn.textContent='Kirilmoqda...';btn.disabled=true;
+  try {
+    const data = await POST('/api/auth/login',{email,password:pass});
+    TOKEN = data.token;
+    CU    = data.user;
+    localStorage.setItem('meaterp_token', TOKEN);
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('unm').textContent=CU.name;
+    document.getElementById('url').textContent=CU.role;
+    const av=document.getElementById('uav');
+    av.textContent=CU.name[0];
+    av.style.background=ROLE_COLORS[CU.role];
+    av.style.color=ROLE_TC[CU.role];
+    await loadCaches();
+    buildSidebar();
+    goPage(ROLE_HOME[CU.role]||'dashboard');
+    initDateFields();
+  } catch(e) {
+    showLoginErr(e.message);
+  } finally { btn.textContent='Kirish →';btn.disabled=false; }
+}
+
+function showLoginErr(msg){
+  const e=document.getElementById('lerr');e.textContent=msg;e.style.display='block';
+}
+function doLogout(){
+  TOKEN='';CU=null;
+  localStorage.removeItem('meaterp_token');
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+// Cache yuklash
+async function loadCaches(){
+  try {
+    const [prods, whs, dealers, supps, custs] = await Promise.all([
+      GET('/api/products'), GET('/api/warehouses'), GET('/api/dealers'),
+      GET('/api/suppliers'), GET('/api/customers')
+    ]);
+    CACHE.products   = prods;
+    CACHE.warehouses = whs;
+    CACHE.dealers    = dealers;
+    CACHE.suppliers  = supps;
+    CACHE.customers  = custs;
+    fillWhSelects();
+  } catch(e) { console.warn('Cache load error:', e.message); }
+}
+
+function fillWhSelects(){
+  const opts = '<option value="">Barcha omborlar</option>' +
+    CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
+  ['inv-wh'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=opts;});
+}
+
+function initDateFields(){
+  const now=new Date();
+  const e=document.getElementById('rep-to');if(e)e.value=now.toISOString().slice(0,10);
+  now.setDate(now.getDate()-30);
+  const f=document.getElementById('rep-from');if(f)f.value=now.toISOString().slice(0,10);
+}
+
+// ═══════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════
+const NAV = {
+  'dashboard':      {ico:'📊',lbl:'Dashboard'},
+  'ceo-dashboard':  {ico:'👑',lbl:'CEO Dashboard'},
+  'dealers':        {ico:'🤝',lbl:'Dillerlar'},
+  'products':       {ico:'📦',lbl:'Mahsulotlar'},
+  'warehouses':     {ico:'🏭',lbl:'Omborlar'},
+  'suppliers':      {ico:'🚛',lbl:'Yetkazuvchilar'},
+  'customers':      {ico:'👥',lbl:'Mijozlar'},
+  'purchases':      {ico:'🛒',lbl:'Xaridlar'},
+  'slaughter':      {ico:'🔪',lbl:'1. Sochish'},
+  'production':     {ico:'⚙️',lbl:'2. Ishlab chiqarish'},
+  'bom':            {ico:'📋',lbl:'Retseptlar'},
+  'transfers':      {ico:'🔄',lbl:"O'tkazmalar"},
+  'sales':          {ico:'💰',lbl:'Sotuvlar'},
+  'debts':          {ico:'💳',lbl:'Qarzdorlik'},
+  'payments':       {ico:'💵',lbl:"To'lovlar"},
+  'inventory':      {ico:'🗃️',lbl:'Inventory'},
+  'stock-report':   {ico:'📈',lbl:'Qoldiqlar'},
+  'sales-report':   {ico:'💹',lbl:'Sotuv hisoboti'},
+  'users':          {ico:'👤',lbl:'Foydalanuvchilar'},
+  'settings':       {ico:'⚙️',lbl:'Sozlamalar'},
+};
+const SECS = [
+  {lbl:'',pages:['dashboard','ceo-dashboard']},
+  {lbl:'Savdo',pages:['dealers','customers','suppliers']},
+  {lbl:'Katalog',pages:['products','warehouses']},
+  {lbl:'Operatsiyalar',pages:['purchases','slaughter','production','bom','transfers','sales']},
+  {lbl:'Moliya',pages:['debts','payments']},
+  {lbl:'Hisobotlar',pages:['inventory','stock-report','sales-report']},
+  {lbl:'Tizim',pages:['users','settings']},
+];
+function buildSidebar(){
+  const allowed=ROLE_PAGES[CU.role]||[];
+  const nav=document.getElementById('sid-nav');nav.innerHTML='';
+  SECS.forEach(sec=>{
+    const vis=sec.pages.filter(p=>allowed.includes(p));
+    if(!vis.length)return;
+    if(sec.lbl){const s=document.createElement('div');s.className='nsec';s.textContent=sec.lbl;nav.appendChild(s);}
+    vis.forEach(p=>{
+      const ni=document.createElement('div');ni.className='ni';ni.id='nav-'+p;ni.onclick=()=>goPage(p,ni);
+      const {ico,lbl}=NAV[p]||{ico:'•',lbl:p};
+      ni.innerHTML=`<span class="nico">${ico}</span><span>${lbl}</span>`;
+      nav.appendChild(ni);
+    });
+  });
+}
+
+const LOADERS = {
+  dashboard:loadDashboard,'ceo-dashboard':loadCeoDashboard,
+  dealers:renderDealers,products:renderProds,warehouses:renderWH,
+  suppliers:renderSupp,customers:renderCust,
+  purchases:renderPurchases,slaughter:renderSlaughter,
+  production:renderProduction,bom:renderBom,transfers:renderTransfers,
+  sales:renderSales,debts:renderDebts,payments:renderPayments,
+  inventory:renderInventory,'stock-report':renderStockReport,'sales-report':renderSalesReport,
+  users:renderUsers,settings:renderSettings,
+};
+function goPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+name);if(pg)pg.classList.add('active');
+  if(el)el.classList.add('active');else{const n=document.getElementById('nav-'+name);if(n)n.classList.add('active');}
+  if(LOADERS[name])LOADERS[name]();
+}
+
+// ═══════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════
+async function loadDashboard(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('uz-UZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  setEl('dash-stats',loading());
+  try {
+    const d = await GET('/api/dashboard');
+    const s = d.stats;
+    setEl('dash-stats',`
+      <div class="stat"><div class="sglow" style="background:var(--green)"></div><div class="sico">💰</div><div class="sval g">${fmt(s.monthRevenue)}</div><div class="slbl">OYLIK SOTUV</div><div class="ssub">${s.monthInvoices} ta faktura</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--blue)"></div><div class="sico">📦</div><div class="sval" style="color:var(--blue)">${fmt(s.stockValue)}</div><div class="slbl">OMBOR QIYMATI</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--yellow)"></div><div class="sico">📈</div><div class="sval y">${fmt(s.monthProfit)}</div><div class="slbl">OYLIK FOYDA</div><div class="ssub">Marja: ${s.monthMargin}%</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--red)"></div><div class="sico">💳</div><div class="sval r">${fmt(s.totalDebt)}</div><div class="slbl">UMUMIY QARZ</div><div class="ssub">${s.debtorsCount} ta mijoz</div></div>`);
+    setEl('dash-sales', d.recentSales?.length
+      ? `<table><thead><tr><th>Raqam</th><th>Mijoz</th><th class="tr">Summa</th><th>To'lov</th></tr></thead><tbody>
+         ${d.recentSales.map(i=>`<tr><td class="mono bold">${i.num}</td><td>${esc(i.customer?.name||'Naqd')}</td>
+         <td class="tr g">${fmt(i.total)}</td><td>${payBadgeSimple(i.payType)}</td></tr>`).join('')}</tbody></table>`
+      : empty('💸',"Sotuvlar yo'q"));
+    setEl('dash-alerts', d.lowStock?.length
+      ? `<div style="padding:8px 12px">${d.lowStock.map(s=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px"><span>${esc(s.product?.name||'?')}</span><span class="badge b-r">${fmtQ(s.qty)}</span></div>`).join('')}</div>`
+      : `<div style="padding:14px;text-align:center;color:var(--green);font-size:13px">✅ Yetarli</div>`);
+    setEl('dash-debtors', d.topDebtors?.length
+      ? `<table><tbody>${d.topDebtors.map(c=>`<tr><td class="bold">${esc(c.name)}</td><td class="tr r bold">${fmt(c.debt)}</td>
+         <td><button class="btn bgreen bxs" onclick="openPaymentModal('${c.id}')">+ To'lov</button></td></tr>`).join('')}</tbody></table>`
+      : `<div style="padding:14px;text-align:center;color:var(--green);font-size:13px">✅ Qarzlar yo'q</div>`);
+    setEl('dash-wh','<div style="padding:14px;color:var(--text2);font-size:12px">Omborlar yuklanmoqda...</div>');
+    loadWhSummary();
+  } catch(e) { setEl('dash-stats',`<div class="api-err">❌ ${e.message}</div>`); }
+}
+
+async function loadWhSummary(){
+  try {
+    const whs = await GET('/api/warehouses');
+    setEl('dash-wh', whs.length
+      ? `<table><tbody>${whs.map(w=>`<tr><td class="bold">${esc(w.name)}</td><td class="muted">${w.positions} pos.</td><td class="tr g">${fmt(w.totalValue)}</td></tr>`).join('')}</tbody></table>`
+      : `<div style="padding:14px;color:var(--text2);font-size:12px">Omborlar yaratilmagan</div>`);
+  } catch(e){}
+}
+
+async function loadCeoDashboard(){
+  document.getElementById('ceo-greet').textContent=`${CU.name} — ${new Date().toLocaleDateString('uz-UZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}`;
+  try {
+    const [salesRep, debtRep] = await Promise.all([
+      GET('/api/reports/sales'), GET('/api/reports/debts')
+    ]);
+    const s = salesRep.summary;
+    setEl('ceo-stats',`
+      <div class="stat"><div class="sglow" style="background:var(--gold)"></div><div class="sico">💰</div><div class="sval" style="color:var(--gold)">${fmt(s.totalRev)}</div><div class="slbl">JAMI DAROMAD</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--green)"></div><div class="sico">📈</div><div class="sval g">${fmt(s.totalProfit)}</div><div class="slbl">SOF FOYDA</div><div class="ssub">Marja: ${s.margin}%</div></div>
+      <div class="stat"><div class="sico">📊</div><div class="sval muted">${s.invoicesCount}</div><div class="slbl">JAMI FAKTURA</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--red)"></div><div class="sico">💳</div><div class="sval r">${fmt(debtRep.total)}</div><div class="slbl">UMUMIY QARZ</div></div>`);
+    setEl('ceo-monthly', salesRep.byMonth?.length
+      ? `<table><thead><tr><th>Oy</th><th class="tr">Daromad</th><th class="tr">Foyda</th><th class="tc">Faktura</th></tr></thead><tbody>
+         ${salesRep.byMonth.slice(-6).map(m=>`<tr><td class="mono muted">${m.month}</td><td class="tr g">${fmt(m.revenue)}</td><td class="tr g">+${fmt(m.profit)}</td><td class="tc muted">${m.count}</td></tr>`).join('')}</tbody></table>`
+      : empty('💹',"Ma'lumot yo'q"));
+    setEl('ceo-debts', debtRep.debtors?.length
+      ? `<table><thead><tr><th>Mijoz</th><th>Diller</th><th class="tr">Qarz</th></tr></thead><tbody>
+         ${debtRep.debtors.map(c=>`<tr><td class="bold">${esc(c.name)}</td><td class="muted">${esc(c.dealer?.name||'—')}</td><td class="tr r bold">${fmt(c.debt)}</td></tr>`).join('')}</tbody></table>`
+      : `<div style="padding:14px;text-align:center;color:var(--green);font-size:13px">✅ Qarzlar yo'q</div>`);
+  } catch(e) { toast('❌ CEO Dashboard: ' + e.message); }
+}
+
+// ═══════════════════════════════════════════
+//  PRODUCTS
+// ═══════════════════════════════════════════
+async function renderProds(){
+  const q=(gV('pq')||'').toLowerCase(),cat=gV('pcat');
+  setEl('prod-tbl',loading());
+  try {
+    let list = await GET('/api/products'+(cat?`?cat=${cat}`:''));
+    if(q) list=list.filter(p=>p.name.toLowerCase().includes(q));
+    CACHE.products=list;
+    if(!list.length){setEl('prod-tbl',empty('📦',"Mahsulotlar yo'q"));return;}
+    setEl('prod-tbl',`<table><thead><tr><th>Nomi</th><th>Kategoriya</th><th>Birlik</th><th class="tr">Tannarx</th><th class="tr">Sotuv narxi</th><th class="tr">Qoldiq</th><th></th></tr></thead><tbody>
+    ${list.map(p=>{const low=p.totalQty<p.minStock&&p.minStock>0;return`<tr>
+      <td class="bold">${esc(p.name)}</td><td>${catB(p.cat)}</td><td class="muted">${p.unit}</td>
+      <td class="tr muted">${p.cost>0?fmt(p.cost)+' so\'m':'—'}</td>
+      <td class="tr g">${p.price>0?fmt(p.price)+' so\'m':'—'}</td>
+      <td class="tr ${low?'r':''}">${fmtQ(p.totalQty)} ${p.unit}${low?' <span class="badge b-r">KAM</span>':''}</td>
+      <td><div class="acts"><button class="btn bg bxs" onclick="openProdModal('${p.id}')">✏️</button><button class="btn bred bxs" onclick="delProd('${p.id}','${esc(p.name)}')">🗑</button></div></td>
+    </tr>`}).join('')}</tbody></table>`);
+  } catch(e){ setEl('prod-tbl',`<div class="api-err">❌ ${e.message}</div>`); }
+}
+
+function openProdModal(id){
+  const p=id?CACHE.products.find(x=>x.id===id):null;
+  showM(`<div class="mhead"><div class="mtitle">${p?'Mahsulotni tahrirlash':'Yangi mahsulot'}</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field full"><label>Nomi</label><input id="pm-n" value="${esc(p?.name||'')}"></div>
+      <div class="field"><label>Kategoriya</label><select id="pm-c">
+        <option value="LIVE" ${p?.cat==='LIVE'?'selected':''}>Tirik chorva</option>
+        <option value="RAW" ${p?.cat==='RAW'?'selected':''}>Xom go'sht</option>
+        <option value="SEMI" ${p?.cat==='SEMI'?'selected':''}>Xom ashyo</option>
+        <option value="FINISHED" ${p?.cat==='FINISHED'?'selected':''}>Tayyor mahsulot</option>
+        <option value="PACKAGING" ${p?.cat==='PACKAGING'?'selected':''}>Qadoq</option>
+      </select></div>
+      <div class="field"><label>Birlik</label><select id="pm-u">
+        <option value="KG" ${p?.unit==='KG'?'selected':''}>KG</option>
+        <option value="BOSH" ${p?.unit==='BOSH'?'selected':''}>BOSH</option>
+        <option value="DONA" ${p?.unit==='DONA'?'selected':''}>DONA</option>
+      </select></div>
+      <div class="field"><label>Tannarx</label><input type="number" id="pm-cost" value="${p?.cost||0}" min="0"></div>
+      <div class="field"><label>Sotuv narxi</label><input type="number" id="pm-price" value="${p?.price||0}" min="0"></div>
+      <div class="field"><label>Min qoldiq</label><input type="number" id="pm-min" value="${p?.minStock||0}" min="0" step="0.001"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveProd('${p?.id||''}')">💾 Saqlash</button></div>`);
+}
+async function saveProd(id){
+  const name=gV('pm-n').trim();if(!name){toast('❌ Nomini kiriting');return;}
+  const body={name,cat:gV('pm-c'),unit:gV('pm-u'),cost:gP('pm-cost'),price:gP('pm-price'),minStock:gP('pm-min')};
+  try { id ? await PUT('/api/products/'+id,body) : await POST('/api/products',body); closeM();renderProds();toast('✅ Saqlandi'); } catch(e){toast('❌ '+e.message);}
+}
+async function delProd(id,name){
+  if(!confirm(`"${name}" o'chirish?`))return;
+  try { await DELETE('/api/products/'+id); renderProds(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  WAREHOUSES
+// ═══════════════════════════════════════════
+async function renderWH(){
+  setEl('wh-tbl',loading());
+  try {
+    const whs=await GET('/api/warehouses');
+    CACHE.warehouses=whs;fillWhSelects();
+    if(!whs.length){setEl('wh-tbl',empty('🏭','Omborlar yaratilmagan'));return;}
+    setEl('wh-tbl',`<table><thead><tr><th>Nomi</th><th>Pozitsiyalar</th><th class="tr">Qiymat</th><th></th></tr></thead><tbody>
+    ${whs.map(w=>`<tr><td class="bold">${esc(w.name)}</td><td class="muted">${w.positions} pos.</td><td class="tr g">${fmt(w.totalValue)}</td>
+    <td><div class="acts"><button class="btn bg bxs" onclick="openWhModal('${w.id}','${esc(w.name)}')">✏️</button><button class="btn bred bxs" onclick="delWH('${w.id}','${esc(w.name)}')">🗑</button></div></td></tr>`).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('wh-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openWhModal(id,name=''){
+  showM(`<div class="mhead"><div class="mtitle">${id?'Omborni tahrirlash':'Yangi ombor'}</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="field"><label>Nomi</label><input id="wh-n" value="${esc(name)}" placeholder="Masalan: Xom ashyo ombori"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveWH('${id||''}')">💾 Saqlash</button></div>`);
+}
+async function saveWH(id){
+  const name=gV('wh-n').trim();if(!name){toast('❌ Nom kerak');return;}
+  try { id?await PUT('/api/warehouses/'+id,{name}):await POST('/api/warehouses',{name}); closeM();renderWH();toast('✅ Saqlandi'); } catch(e){toast('❌ '+e.message);}
+}
+async function delWH(id,name){
+  if(!confirm(`"${name}" o'chirish?`))return;
+  try { await DELETE('/api/warehouses/'+id); renderWH(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  DEALERS
+// ═══════════════════════════════════════════
+async function renderDealers(){
+  setEl('dealer-tbl',loading());
+  try {
+    const dealers=await GET('/api/dealers');CACHE.dealers=dealers;
+    if(!dealers.length){setEl('dealer-tbl',empty('🤝',"Dillerlar yo'q"));return;}
+    setEl('dealer-tbl',`<table><thead><tr><th>Nomi</th><th>Telefon</th><th>Mintaqa</th><th>Komissiya</th><th>Mijozlar</th><th>Sotuv</th><th></th></tr></thead><tbody>
+    ${dealers.map(d=>`<tr><td class="bold">${esc(d.name)}</td><td class="muted">${d.phone||'—'}</td><td class="muted">${d.region||'—'}</td>
+    <td class="muted">${d.commission||0}%</td><td class="muted">${d.customersCount||0} ta</td><td class="g">${fmt(d.totalSales||0)}</td>
+    <td><div class="acts"><button class="btn bg bxs" onclick="openDealerModal('${d.id}')">✏️</button><button class="btn bred bxs" onclick="delDealer('${d.id}','${esc(d.name)}')">🗑</button></div></td>
+    </tr>`).join('')}</tbody></table>`);
+  } catch(e){setEl('dealer-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openDealerModal(id){
+  const d=id?CACHE.dealers.find(x=>x.id===id):null;
+  showM(`<div class="mhead"><div class="mtitle">${d?'Tahrirlash':'Yangi diller'}</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field full"><label>Nomi</label><input id="dm-n" value="${esc(d?.name||'')}"></div>
+      <div class="field"><label>Telefon</label><input id="dm-p" value="${esc(d?.phone||'')}"></div>
+      <div class="field"><label>Mintaqa</label><input id="dm-r" value="${esc(d?.region||'')}"></div>
+      <div class="field"><label>Komissiya (%)</label><input type="number" id="dm-c" value="${d?.commission||0}" min="0" max="100" step="0.1"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveDealer('${d?.id||''}')">💾 Saqlash</button></div>`);
+}
+async function saveDealer(id){
+  const name=gV('dm-n').trim();if(!name){toast('❌ Nom kerak');return;}
+  const body={name,phone:gV('dm-p'),region:gV('dm-r'),commission:gP('dm-c')};
+  try { id?await PUT('/api/dealers/'+id,body):await POST('/api/dealers',body); closeM();renderDealers();toast('✅ Saqlandi'); } catch(e){toast('❌ '+e.message);}
+}
+async function delDealer(id,name){
+  if(!confirm(`"${name}" o'chirish?`))return;
+  try { await DELETE('/api/dealers/'+id); renderDealers(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  SUPPLIERS & CUSTOMERS
+// ═══════════════════════════════════════════
+async function renderSupp(){
+  setEl('supp-tbl',loading());
+  try {
+    const list=await GET('/api/suppliers');CACHE.suppliers=list;
+    if(!list.length){setEl('supp-tbl',empty('🚛',"Yetkazuvchilar yo'q"));return;}
+    setEl('supp-tbl',`<table><thead><tr><th>Nomi</th><th>Telefon</th><th>Manzil</th><th>INN</th><th>Xaridlar</th><th></th></tr></thead><tbody>
+    ${list.map(s=>`<tr><td class="bold">${esc(s.name)}</td><td class="muted">${s.phone||'—'}</td><td class="muted">${s.address||'—'}</td>
+    <td class="mono muted">${s.inn||'—'}</td><td class="muted">${s.purchasesCount||0} ta · <span class="g">${fmt(s.totalPurchased||0)}</span></td>
+    <td><div class="acts"><button class="btn bg bxs" onclick="openContactModal('supplier','${s.id}')">✏️</button><button class="btn bred bxs" onclick="delContact('supplier','${s.id}','${esc(s.name)}')">🗑</button></div></td>
+    </tr>`).join('')}</tbody></table>`);
+  } catch(e){setEl('supp-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+async function renderCust(){
+  setEl('cust-tbl',loading());
+  try {
+    const list=await GET('/api/customers');CACHE.customers=list;
+    if(!list.length){setEl('cust-tbl',empty('👥',"Mijozlar yo'q"));return;}
+    setEl('cust-tbl',`<table><thead><tr><th>Nomi</th><th>Diller</th><th>Telefon</th><th>TG</th><th>Sotuvlar</th><th class="tr">Qarz</th><th></th></tr></thead><tbody>
+    ${list.map(c=>`<tr><td class="bold">${esc(c.name)}</td>
+    <td class="muted" style="font-size:11px">${c.dealer?esc(c.dealer.name):'—'}</td>
+    <td class="muted">${c.phone||'—'}</td>
+    <td>${c.tgChatId?`<span class="badge b-g">✅</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+    <td class="muted">${c.invoicesCount||0} ta</td>
+    <td class="tr ${(c.debt||0)>0?'r':'muted'}">${(c.debt||0)>0?fmt(c.debt):'—'}</td>
+    <td><div class="acts">
+      ${(c.debt||0)>0?`<button class="btn bgreen bxs" onclick="openPaymentModal('${c.id}')">💵</button>`:''}
+      <button class="btn bg bxs" onclick="openContactModal('customer','${c.id}')">✏️</button>
+      <button class="btn bred bxs" onclick="delContact('customer','${c.id}','${esc(c.name)}')">🗑</button>
+    </div></td></tr>`).join('')}</tbody></table>`);
+  } catch(e){setEl('cust-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openContactModal(type,id){
+  const iS=type==='supplier';const item=id?(iS?CACHE.suppliers:CACHE.customers).find(x=>x.id===id):null;
+  showM(`<div class="mhead"><div class="mtitle">${item?(iS?'Yetkazuvchi':'Mijoz')+' tahrirlash':(iS?'Yangi yetkazuvchi':'Yangi mijoz')}</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field full"><label>Nomi</label><input id="cm-n" value="${esc(item?.name||'')}"></div>
+      <div class="field"><label>Telefon</label><input id="cm-p" value="${esc(item?.phone||'')}"></div>
+      ${iS?`<div class="field"><label>INN</label><input id="cm-i" value="${esc(item?.inn||'')}"></div>`
+          :`<div class="field"><label>Diller</label><select id="cm-d"><option value="">— Dillersiz —</option>
+             ${CACHE.dealers.map(d=>`<option value="${d.id}" ${item?.dealerId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>`}
+      <div class="field full"><label>Manzil</label><input id="cm-a" value="${esc(item?.address||'')}"></div>
+      ${!iS?`<div class="field full"><label>📱 Telegram Chat/Guruh ID</label><input id="cm-tg" value="${esc(item?.tgChatId||'')}" placeholder="-100xxxxxxxxxx">
+             <div style="font-size:11px;color:var(--text3);margin-top:4px">Nasiya sotuv qilinganda bot xabar yuboradi</div></div>`:''}
+    </div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveContact('${type}','${item?.id||''}')">💾 Saqlash</button></div>`);
+}
+async function saveContact(type,id){
+  const name=gV('cm-n').trim();if(!name){toast('❌ Nom kerak');return;}
+  const iS=type==='supplier';
+  const body={name,phone:gV('cm-p'),address:gV('cm-a')};
+  if(iS) body.inn=gV('cm-i');
+  else   {body.dealerId=gV('cm-d')||null;body.tgChatId=gV('cm-tg').trim()||null;}
+  const url=`/api/${iS?'suppliers':'customers'}`;
+  try { id?await PUT(url+'/'+id,body):await POST(url,body); closeM();iS?renderSupp():renderCust();toast('✅ Saqlandi'); } catch(e){toast('❌ '+e.message);}
+}
+async function delContact(type,id,name){
+  if(!confirm(`"${name}" o'chirish?`))return;
+  const iS=type==='supplier';
+  try { await DELETE(`/api/${iS?'suppliers':'customers'}/${id}`); iS?renderSupp():renderCust(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  PURCHASES
+// ═══════════════════════════════════════════
+async function renderPurchases(){
+  setEl('pur-tbl',loading());
+  try {
+    const list=await GET('/api/purchases');
+    if(!list.length){setEl('pur-tbl',empty('🛒',"Xaridlar yo'q",'+ Yangi xarid tugmasini bosing'));return;}
+    setEl('pur-tbl',`<table><thead><tr><th>Raqam</th><th>Yetkazuvchi</th><th>Sana</th><th class="tr">Jami</th><th></th></tr></thead><tbody>
+    ${list.map(p=>`<tr><td class="mono bold">${p.num}</td><td>${esc(p.supplier?.name||'—')}</td>
+    <td class="muted">${fD(p.date)}</td><td class="tr g">${fmt(p.total)} so'm</td>
+    <td><button class="btn bred bxs" onclick="delPurchase('${p.id}','${p.num}')">🗑</button></td></tr>`).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('pur-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openPurchaseModal(){
+  if(!CACHE.warehouses.length){toast('❌ Avval ombor yarating!');return;}
+  showM(`<div class="mhead"><div class="mtitle">Yangi xarid (Kirim)</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field"><label>Yetkazuvchi</label><select id="po-s"><option value="">— Tanlang —</option>${CACHE.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Sana</label><input type="date" id="po-d" value="${td()}"></div>
+    </div>
+    <div class="ihdr"><b>Mahsulotlar</b><button class="btn bg bxs" onclick="addPORow()">+ Qo'shish</button></div>
+    <div id="po-rows"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="savePO()">💾 Kirim qilish</button></div>`,true);
+  addPORow();
+}
+function addPORow(){
+  const d=document.createElement('div');d.className='irow';d.style.gridTemplateColumns='2fr 1.5fr 1fr 1fr auto';
+  d.innerHTML=`<select class="rp"><option value="">— Mahsulot —</option>${CACHE.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.unit})</option>`).join('')}</select>
+    <select class="rw">${CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>
+    <input class="rq" type="number" placeholder="Miqdor" step="0.001" min="0">
+    <input class="rpr" type="number" placeholder="Narx/birlik" min="0">
+    <button class="btn bred bxs" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('po-rows').appendChild(d);
+}
+async function savePO(){
+  const rows=document.querySelectorAll('#po-rows .irow');const items=[];
+  rows.forEach(r=>{const pid=r.querySelector('.rp').value,wid=r.querySelector('.rw').value,qty=parseFloat(r.querySelector('.rq').value)||0,up=parseFloat(r.querySelector('.rpr').value)||0;if(pid&&qty>0)items.push({productId:pid,warehouseId:wid,qty,unitPrice:up});});
+  if(!items.length){toast('❌ Kamida 1 ta mahsulot');return;}
+  try { await POST('/api/purchases',{supplierId:gV('po-s')||null,date:gV('po-d'),items}); closeM();renderPurchases();await loadCaches();toast('✅ Xarid kiritildi!'); } catch(e){toast('❌ '+e.message);}
+}
+async function delPurchase(id,num){
+  if(!confirm(`"${num}" o'chirish?`))return;
+  try { await DELETE('/api/purchases/'+id); renderPurchases(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  SLAUGHTER
+// ═══════════════════════════════════════════
+async function renderSlaughter(){
+  setEl('slaughter-tbl',loading());
+  try {
+    const list=await GET('/api/slaughters');
+    if(!list.length){setEl('slaughter-tbl',empty('🔪',"Sochish amallari yo'q"));return;}
+    setEl('slaughter-tbl',`<table><thead><tr><th>Raqam</th><th>Kiruvchi</th><th>Miqdor</th><th>Sana</th><th>Chiquvchilar</th><th class="tr">Narx</th><th></th></tr></thead><tbody>
+    ${list.map(s=>{const outs=s.outputs?.map(o=>`${esc(o.product?.name||'?')}: ${fmtQ(o.qty)}kg`).join(' · ');return`<tr>
+    <td class="mono bold">${s.num}</td><td class="bold">${esc(s.inputProduct?.name||'?')}</td>
+    <td>${fmtQ(s.inputQty)} ${s.inputProduct?.unit||''}</td>
+    <td class="muted">${fD(s.date)}</td>
+    <td style="font-size:11px;color:var(--text2)">${outs||'—'}</td>
+    <td class="tr g">${fmt(s.inputCost)}</td>
+    <td><button class="btn bred bxs" onclick="delSlaughter('${s.id}','${s.num}')">🗑</button></td></tr>`}).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('slaughter-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openSlaughterModal(){
+  if(!CACHE.warehouses.length){toast('❌ Avval ombor yarating!');return;}
+  const inProds=CACHE.products.filter(p=>['LIVE','RAW','SEMI'].includes(p.cat));
+  const rawProds=CACHE.products.filter(p=>p.cat==='RAW');
+  showM(`<div class="mhead"><div class="mtitle">🔪 Yangi sochish</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field"><label>Kiruvchi mahsulot</label><select id="sl-in"><option value="">— Tanlang —</option>${inProds.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.unit})</option>`).join('')}</select></div>
+      <div class="field"><label>Qaysi ombordan</label><select id="sl-inwh"><option value="">— (ixtiyoriy) —</option>${CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Miqdor</label><input type="number" id="sl-qty" placeholder="100" step="0.001" min="0"></div>
+      <div class="field"><label>Umumiy narx (so'm)</label><input type="number" id="sl-cost" placeholder="0" min="0"></div>
+      <div class="field"><label>Chiqish ombori</label><select id="sl-outwh"><option value="">— Ombor —</option>${CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Sana</label><input type="date" id="sl-d" value="${td()}"></div>
+    </div>
+    <div class="ihdr"><b>Chiquvchi mahsulotlar</b><button class="btn bg bxs" onclick="addSlRow()">+ Qo'shish</button></div>
+    <div id="sl-rows"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveSlaughter()">💾 Bajarish</button></div>`,true);
+  addSlRow();
+}
+function addSlRow(){
+  const raw=CACHE.products.filter(p=>p.cat==='RAW');
+  const d=document.createElement('div');d.className='irow';d.style.gridTemplateColumns='2fr 1fr auto';
+  d.innerHTML=`<select class="sl-op"><option value="">— Xom go'sht turi —</option>${raw.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <input class="sl-oq" type="number" placeholder="Miqdor (kg)" step="0.001" min="0">
+    <button class="btn bred bxs" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('sl-rows').appendChild(d);
+}
+async function saveSlaughter(){
+  const inputProductId=gV('sl-in'),inputWhId=gV('sl-inwh')||null,inputQty=gP('sl-qty'),inputCost=gP('sl-cost'),outWhId=gV('sl-outwh');
+  if(!inputProductId||!outWhId||inputQty<=0){toast('❌ Majburiy maydonlarni to\'ldiring');return;}
+  const rows=document.querySelectorAll('#sl-rows .irow');const outputs=[];
+  rows.forEach(r=>{const pid=r.querySelector('.sl-op').value,qty=parseFloat(r.querySelector('.sl-oq').value)||0;if(pid&&qty>0)outputs.push({productId:pid,qty});});
+  if(!outputs.length){toast("❌ Kamida 1 ta chiquvchi mahsulot");return;}
+  try { await POST('/api/slaughters',{inputProductId,inputWhId,inputQty,inputCost,outWhId,date:gV('sl-d'),outputs}); closeM();renderSlaughter();await loadCaches();toast('✅ Sochish amalga oshirildi!'); } catch(e){toast('❌ '+e.message);}
+}
+async function delSlaughter(id,num){
+  if(!confirm(`"${num}" o'chirish?`))return;
+  try { await DELETE('/api/slaughters/'+id); renderSlaughter(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  BOM
+// ═══════════════════════════════════════════
+async function renderBom(){
+  setEl('bom-tbl',loading());
+  try {
+    const list=await GET('/api/boms');
+    if(!list.length){setEl('bom-tbl',empty('📋',"Retseptlar yo'q"));return;}
+    setEl('bom-tbl',`<table><thead><tr><th>Tayyor mahsulot</th><th>Retsept nomi</th><th>Ingrediyentlar</th><th></th></tr></thead><tbody>
+    ${list.map(b=>`<tr><td class="bold">${esc(b.product?.name||'?')}</td><td>${esc(b.name)}</td>
+    <td class="muted">${b.items?.length||0} ta</td>
+    <td><div class="acts"><button class="btn bg bxs" onclick="openBomModal('${b.id}')">✏️</button><button class="btn bred bxs" onclick="delBom('${b.id}','${esc(b.name)}')">🗑</button></div></td></tr>`).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('bom-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+async function openBomModal(editId){
+  const allBoms=await GET('/api/boms').catch(()=>[]);
+  const ex=editId?allBoms.find(b=>b.id===editId):null;
+  const fin=CACHE.products.filter(p=>p.cat==='FINISHED');
+  const inputs=CACHE.products.filter(p=>['RAW','SEMI','PACKAGING'].includes(p.cat));
+  showM(`<div class="mhead"><div class="mtitle">${ex?'Retseptni tahrirlash':'Yangi retsept'}</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field"><label>Retsept nomi</label><input id="bm-n" value="${esc(ex?.name||'')}"></div>
+      <div class="field"><label>Tayyor mahsulot</label><select id="bm-p"><option value="">— Tanlang —</option>
+        ${fin.map(p=>`<option value="${p.id}" ${ex?.productId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="ihdr"><b>Ingrediyentlar (1 kg uchun)</b><button class="btn bg bxs" onclick="addBomRow()">+ Qo'shish</button></div>
+    <div id="bom-rows"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveBom('${editId||''}')">💾 Saqlash</button></div>`);
+  if(ex?.items?.length) ex.items.forEach(ei=>addBomRow(ei.inputId,ei.qty)); else addBomRow();
+}
+function addBomRow(selId,selQty){
+  const inputs=CACHE.products.filter(p=>['RAW','SEMI','PACKAGING'].includes(p.cat));
+  const d=document.createElement('div');d.className='irow';d.style.gridTemplateColumns='2fr 1fr auto';
+  d.innerHTML=`<select class="bi"><option value="">— Ingrediyent —</option>${inputs.map(p=>`<option value="${p.id}" ${selId===p.id?'selected':''}>${esc(p.name)} (${p.unit})</option>`).join('')}</select>
+    <input class="bq" type="number" placeholder="Miqdor" step="0.001" min="0" value="${selQty||''}">
+    <button class="btn bred bxs" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('bom-rows').appendChild(d);
+}
+async function saveBom(editId){
+  const name=gV('bm-n').trim(),productId=gV('bm-p');
+  if(!name||!productId){toast('❌ Nomi va mahsulotni tanlang');return;}
+  const rows=document.querySelectorAll('#bom-rows .irow');const items=[];
+  rows.forEach(r=>{const inputId=r.querySelector('.bi').value,qty=parseFloat(r.querySelector('.bq').value)||0;if(inputId&&qty>0)items.push({inputId,qty});});
+  if(!items.length){toast('❌ Kamida 1 ta ingrediyent');return;}
+  try { editId?await PUT('/api/boms/'+editId,{name,items}):await POST('/api/boms',{name,productId,items}); closeM();renderBom();toast('✅ Retsept saqlandi'); } catch(e){toast('❌ '+e.message);}
+}
+async function delBom(id,name){
+  if(!confirm(`"${name}" o'chirish?`))return;
+  try { await DELETE('/api/boms/'+id); renderBom(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  PRODUCTION (BATCHES)
+// ═══════════════════════════════════════════
+async function renderProduction(){
+  setEl('batch-tbl',loading());
+  try {
+    const list=await GET('/api/batches');
+    if(!list.length){setEl('batch-tbl',empty('⚙️',"Partiyalar yo'q"));return;}
+    setEl('batch-tbl',`<table><thead><tr><th>Raqam</th><th>Sana</th><th>Turi</th><th>Status</th><th class="tr">Tannarx</th><th></th></tr></thead><tbody>
+    ${list.map(b=>`<tr><td class="mono bold">${b.num}</td><td class="muted">${fD(b.date)}</td>
+    <td><span class="badge ${b.mode==='BOM'?'b-b':'b-p'}">${b.mode==='BOM'?'BOM':'Qo\'lda'}</span></td>
+    <td>${b.status==='COMPLETED'?'<span class="badge b-g">Bajarildi</span>':'<span class="badge b-m">Rejalashtirilgan</span>'}</td>
+    <td class="tr mono">${b.totalCost>0?fmt(b.totalCost)+' so\'m':'—'}</td>
+    <td><div class="acts">
+      ${b.status==='PLANNED'?`<button class="btn bgreen bxs" onclick="execBatch('${b.id}')">▶ Bajar</button>`:''}
+      ${b.status==='PLANNED'?`<button class="btn bred bxs" onclick="delBatch('${b.id}','${b.num}')">🗑</button>`:''}
+    </div></td></tr>`).join('')}</tbody></table>`);
+  } catch(e){setEl('batch-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openBatchModal(){
+  if(!CACHE.warehouses.length){toast('❌ Avval ombor yarating!');return;}
+  const fin=CACHE.products.filter(p=>p.cat==='FINISHED');
+  showM(`<div class="mhead"><div class="mtitle">⚙️ Yangi partiya</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg"><div class="field"><label>Sana</label><input type="date" id="bt-d" value="${td()}"></div></div>
+    <div class="infobox">📋 BOM bo'yicha: retsept asosida xom ashyo avtomatik sarflanadi</div>
+    <div class="ihdr"><b>Tayyor mahsulotlar</b><button class="btn bg bxs" onclick="addBomProdRow()">+ Qo'shish</button></div>
+    <div id="bt-bom-rows"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveBatch()">💾 Yaratish</button></div>`);
+  addBomProdRow();
+}
+function addBomProdRow(){
+  const fin=CACHE.products.filter(p=>p.cat==='FINISHED');
+  const d=document.createElement('div');d.className='irow';d.style.gridTemplateColumns='2fr 1fr 1.5fr auto';
+  d.innerHTML=`<select class="btp">${fin.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <input class="btq" type="number" placeholder="Miqdor (kg)" step="0.001" min="0">
+    <select class="btw">${CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>
+    <button class="btn bred bxs" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('bt-bom-rows').appendChild(d);
+}
+async function saveBatch(){
+  const rows=document.querySelectorAll('#bt-bom-rows .irow');const bomItems=[];
+  rows.forEach(r=>{const pid=r.querySelector('.btp').value,qty=parseFloat(r.querySelector('.btq').value)||0,wh=r.querySelector('.btw').value;if(pid&&qty>0)bomItems.push({productId:pid,warehouseId:wh,planned:qty});});
+  if(!bomItems.length){toast('❌ Mahsulot qo\'shing');return;}
+  try { await POST('/api/batches',{mode:'BOM',date:gV('bt-d'),bomItems}); closeM();renderProduction();toast('✅ Partiya yaratildi'); } catch(e){toast('❌ '+e.message);}
+}
+async function execBatch(id){
+  if(!confirm('Partiyani bajarishni tasdiqlaysizmi?'))return;
+  try { await POST('/api/batches/'+id+'/execute'); renderProduction();await loadCaches();toast('✅ Partiya bajarildi!'); } catch(e){toast('❌ '+e.message);}
+}
+async function delBatch(id,num){
+  if(!confirm(`"${num}" o'chirish?`))return;
+  try { await DELETE('/api/batches/'+id); renderProduction(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  TRANSFERS
+// ═══════════════════════════════════════════
+async function renderTransfers(){
+  setEl('tr-tbl',loading());
+  try {
+    const list=await GET('/api/transfers');
+    if(!list.length){setEl('tr-tbl',empty('🔄',"O'tkazmalar yo'q"));return;}
+    setEl('tr-tbl',`<table><thead><tr><th>Raqam</th><th>Dan</th><th>Ga</th><th>Sana</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(t=>`<tr><td class="mono bold">${t.num}</td><td>${esc(t.fromWh?.name||'?')}</td><td>${esc(t.toWh?.name||'?')}</td>
+    <td class="muted">${fD(t.date)}</td>
+    <td>${t.status==='COMPLETED'?'<span class="badge b-g">Bajarildi</span>':'<span class="badge b-y">Kutilmoqda</span>'}</td>
+    <td><div class="acts">
+      ${t.status==='PENDING'?`<button class="btn bgreen bxs" onclick="execTransfer('${t.id}')">✓</button>`:''}
+      ${t.status==='PENDING'?`<button class="btn bred bxs" onclick="delTransfer('${t.id}','${t.num}')">🗑</button>`:''}
+    </div></td></tr>`).join('')}</tbody></table>`);
+  } catch(e){setEl('tr-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openTransferModal(){
+  if(CACHE.warehouses.length<2){toast('❌ Kamida 2 ta ombor kerak!');return;}
+  showM(`<div class="mhead"><div class="mtitle">Yangi o'tkazma</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field"><label>Dan</label><select id="tr-f">${CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Ga</label><select id="tr-t">${CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Sana</label><input type="date" id="tr-d" value="${td()}"></div>
+    </div>
+    <div class="ihdr"><b>Mahsulotlar</b><button class="btn bg bxs" onclick="addTrRow()">+ Qo'shish</button></div>
+    <div id="tr-rows"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveTransfer()">💾 Yaratish</button></div>`);
+  addTrRow();
+}
+function addTrRow(){
+  const d=document.createElement('div');d.className='irow';d.style.gridTemplateColumns='2fr 1fr auto';
+  d.innerHTML=`<select class="tp"><option value="">— Mahsulot —</option>${CACHE.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <input class="tq" type="number" placeholder="Miqdor" step="0.001" min="0">
+    <button class="btn bred bxs" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('tr-rows').appendChild(d);
+}
+async function saveTransfer(){
+  const rows=document.querySelectorAll('#tr-rows .irow');const items=[];
+  rows.forEach(r=>{const pid=r.querySelector('.tp').value,qty=parseFloat(r.querySelector('.tq').value)||0;if(pid&&qty>0)items.push({productId:pid,qty});});
+  if(!items.length){toast("❌ Mahsulot qo'shing");return;}
+  const fromWhId=gV('tr-f'),toWhId=gV('tr-t');if(fromWhId===toWhId){toast('❌ Bir xil ombor');return;}
+  try { await POST('/api/transfers',{fromWhId,toWhId,date:gV('tr-d'),items}); closeM();renderTransfers();toast("✅ O'tkazma yaratildi"); } catch(e){toast('❌ '+e.message);}
+}
+async function execTransfer(id){
+  if(!confirm('O\'tkazmani tasdiqlaysizmi?'))return;
+  try { await POST('/api/transfers/'+id+'/execute'); renderTransfers();await loadCaches();toast("✅ O'tkazma tasdiqlandi"); } catch(e){toast('❌ '+e.message);}
+}
+async function delTransfer(id,num){
+  if(!confirm(`"${num}" o'chirish?`))return;
+  try { await DELETE('/api/transfers/'+id); renderTransfers(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  SALES
+// ═══════════════════════════════════════════
+function payBadgeSimple(pt){return{CASH:'<span class="badge b-g">Naqd</span>',CARD:'<span class="badge b-b">Karta</span>',CREDIT:'<span class="badge b-r">Nasiya</span>'}[pt]||'<span class="badge b-m">—</span>';}
+
+async function renderSales(){
+  setEl('sales-tbl',loading());
+  try {
+    let list=await GET('/api/invoices');
+    const q=(gV('salq')||'').toLowerCase();
+    if(q)list=list.filter(i=>i.num.toLowerCase().includes(q)||(i.customer?.name||'').toLowerCase().includes(q));
+    if(!list.length){setEl('sales-tbl',empty('💰',"Sotuvlar yo'q"));return;}
+    setEl('sales-tbl',`<table><thead><tr><th>Raqam</th><th>Mijoz</th><th>Diller</th><th>Sana</th><th class="tr">Jami</th><th class="tr">Foyda</th><th>To'lov</th><th></th></tr></thead><tbody>
+    ${list.map(iv=>{const margin=iv.total>0?Math.round((iv.total-iv.cost)/iv.total*100):0;return`<tr>
+      <td class="mono bold">${iv.num}</td>
+      <td>${iv.customer?esc(iv.customer.name):'Naqd'}</td>
+      <td class="muted" style="font-size:11px">${iv.customer?.dealer?esc(iv.customer.dealer.name):'—'}</td>
+      <td class="muted">${fD(iv.date)}</td>
+      <td class="tr g bold">${fmt(iv.total)}</td>
+      <td class="tr g">+${fmt(iv.total-iv.cost)}</td>
+      <td>${payBadgeSimple(iv.payType)} ${iv.debtAmount>0?`<span class="badge b-r">${fmt(iv.debtAmount)}</span>`:''}</td>
+      <td><div class="acts">
+        ${iv.debtAmount>0?`<button class="btn bgreen bxs" onclick="openPaymentModal('${iv.customerId}','${iv.id}')">💵</button>`:''}
+        <button class="btn bred bxs" onclick="delSale('${iv.id}','${iv.num}')">🗑</button>
+      </div></td></tr>`}).join('')}</tbody></table>`);
+  } catch(e){setEl('sales-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openSaleModal(){
+  if(!CACHE.warehouses.length){toast('❌ Avval ombor yarating!');return;}
+  showM(`<div class="mhead"><div class="mtitle">Yangi hisob-faktura</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field"><label>Mijoz</label><select id="sa-c" onchange="saUpdateDealer()"><option value="">— Naqd —</option>${CACHE.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Diller (avtomatik)</label><input id="sa-dealer" readonly></div>
+      <div class="field"><label>Ombor</label><select id="sa-w">${CACHE.warehouses.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Sana</label><input type="date" id="sa-d" value="${td()}"></div>
+      <div class="field"><label>To'lov turi</label><select id="sa-pt">
+        <option value="CASH">💵 Naqd</option><option value="CARD">💳 Karta</option><option value="CREDIT">📋 Nasiya</option>
+      </select></div>
+    </div>
+    <div class="ihdr"><b>Mahsulotlar</b><button class="btn bg bxs" onclick="addSaRow()">+ Qo'shish</button></div>
+    <div id="sa-rows"></div>
+    <div id="sa-total" style="text-align:right;font-size:14px;font-weight:700;margin-top:8px;color:var(--green)"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveSale()">💾 Sotish</button></div>`,true);
+  addSaRow();
+}
+function saUpdateDealer(){
+  const c=CACHE.customers.find(x=>x.id===gV('sa-c'));
+  document.getElementById('sa-dealer').value=c?.dealer?.name||'—';
+}
+function addSaRow(){
+  const prods=CACHE.products.filter(p=>['FINISHED','RAW','SEMI'].includes(p.cat));
+  const d=document.createElement('div');d.className='irow';d.style.gridTemplateColumns='2fr 1fr 1.5fr 1.5fr auto';
+  d.innerHTML=`<select class="sp" onchange="saPriceHint(this)"><option value="">— Mahsulot —</option>
+    ${prods.map(p=>`<option value="${p.id}" data-price="${p.price}" data-unit="${p.unit}">${esc(p.name)} (${p.unit})</option>`).join('')}</select>
+    <input class="sq" type="number" placeholder="Miqdor" step="0.001" min="0" oninput="saCalcRow(this)">
+    <input class="spr" type="number" placeholder="Narx/birlik" min="0" oninput="saCalcRow(this)">
+    <input class="stot" type="text" readonly placeholder="Jami" style="color:var(--green);font-weight:700">
+    <button class="btn bred bxs" onclick="this.parentElement.remove();saCalcTotal()">✕</button>`;
+  document.getElementById('sa-rows').appendChild(d);
+}
+function saPriceHint(sel){const pr=sel.options[sel.selectedIndex]?.dataset?.price||0;if(pr>0)sel.parentElement.querySelector('.spr').value=pr;saCalcRow(sel.parentElement.querySelector('.sq'));}
+function saCalcRow(inp){const row=inp.closest('.irow');const qty=parseFloat(row.querySelector('.sq').value)||0;const pr=parseFloat(row.querySelector('.spr').value)||0;row.querySelector('.stot').value=qty>0&&pr>0?fmt(qty*pr)+' so\'m':'';saCalcTotal();}
+function saCalcTotal(){let t=0;document.querySelectorAll('#sa-rows .irow').forEach(r=>{t+=(parseFloat(r.querySelector('.sq').value)||0)*(parseFloat(r.querySelector('.spr').value)||0);});const el=document.getElementById('sa-total');if(el)el.textContent=t>0?`Jami: ${fmt(t)} so'm`:'';;}
+async function saveSale(){
+  const warehouseId=gV('sa-w'),payType=gV('sa-pt'),customerId=gV('sa-c')||null;
+  const rows=document.querySelectorAll('#sa-rows .irow');const items=[];
+  rows.forEach(r=>{const productId=r.querySelector('.sp').value;const qty=parseFloat(r.querySelector('.sq').value)||0;const unitPrice=parseFloat(r.querySelector('.spr').value)||0;if(productId&&qty>0)items.push({productId,qty,unitPrice});});
+  if(!items.length){toast("❌ Mahsulot qo'shing");return;}
+  try { const inv=await POST('/api/invoices',{customerId,warehouseId,payType,date:gV('sa-d'),items}); closeM();renderSales();await loadCaches();toast(`✅ Sotuv: ${fmt(inv.total)} so'm`); } catch(e){toast('❌ '+e.message);}
+}
+async function delSale(id,num){
+  if(!confirm(`"${num}" o'chirish?`))return;
+  try { await DELETE('/api/invoices/'+id); renderSales(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  DEBTS & PAYMENTS
+// ═══════════════════════════════════════════
+async function renderDebts(){
+  setEl('debt-tbl',loading());setEl('debt-stats','');
+  try {
+    const rep=await GET('/api/reports/debts');
+    const pays=await GET('/api/payments');
+    const totalPaid=pays.reduce((s,p)=>s+p.amount,0);
+    const creditInvs=await GET('/api/invoices?payType=CREDIT');
+    setEl('debt-stats',`
+      <div class="stat"><div class="sglow" style="background:var(--red)"></div><div class="sico">💳</div><div class="sval r">${fmt(rep.total)}</div><div class="slbl">UMUMIY QARZ</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--green)"></div><div class="sico">💵</div><div class="sval g">${fmt(totalPaid)}</div><div class="slbl">JAMI TO'LANGAN</div></div>
+      <div class="stat"><div class="sico">📋</div><div class="sval">${creditInvs.length}</div><div class="slbl">NASIYA SOTUVLAR</div></div>`);
+    if(!rep.debtors?.length){setEl('debt-tbl',empty('💳',"Qarzlar yo'q","✅ Barcha to'lovlar amalga oshirilgan"));return;}
+    setEl('debt-tbl',`<table><thead><tr><th>Mijoz</th><th>Diller</th><th>Telefon</th><th class="tr">Nasiya</th><th class="tr">To'langan</th><th class="tr">Qarz</th><th></th></tr></thead><tbody>
+    ${rep.debtors.map(c=>`<tr>
+      <td class="bold">${esc(c.name)}</td>
+      <td class="muted" style="font-size:11px">${c.dealer?esc(c.dealer.name):'—'}</td>
+      <td class="muted">${c.phone||'—'}</td>
+      <td class="tr muted">${fmt(c.billed)}</td>
+      <td class="tr g">${fmt(c.paid)}</td>
+      <td class="tr r bold">${fmt(c.debt)}</td>
+      <td><div class="acts">
+        <button class="btn bgreen bxs" onclick="openPaymentModal('${c.id}')">💵 To'lov</button>
+        ${c.tgChatId?`<button class="btn bblue bxs" onclick="sendReminder('${c.id}')">📱</button>`:''}
+      </div></td></tr>`).join('')}</tbody></table>`);
+  } catch(e){setEl('debt-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+
+async function renderPayments(){
+  setEl('pay-tbl',loading());
+  try {
+    const list=await GET('/api/payments');
+    if(!list.length){setEl('pay-tbl',empty('💵',"To'lovlar yo'q"));return;}
+    const mLabel={CASH:'💵 Naqd',CARD:'💳 Karta',TRANSFER:'🏦 O\'tkazma'};
+    setEl('pay-tbl',`<table><thead><tr><th>Sana</th><th>Mijoz</th><th>Usul</th><th>Izoh</th><th class="tr">Summa</th><th></th></tr></thead><tbody>
+    ${list.map(p=>`<tr><td class="muted">${fD(p.date)}</td><td class="bold">${esc(p.customer?.name||'?')}</td>
+    <td class="muted">${mLabel[p.method]||p.method}</td><td class="muted">${esc(p.note||'—')}</td>
+    <td class="tr g bold">${fmt(p.amount)}</td>
+    <td><button class="btn bred bxs" onclick="delPayment('${p.id}')">🗑</button></td></tr>`).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('pay-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+
+function openPaymentModal(custId,ivId){
+  const c=custId?CACHE.customers.find(x=>x.id===custId):null;
+  const debtors=CACHE.customers.filter(cu=>(cu.debt||0)>0);
+  showM(`<div class="mhead"><div class="mtitle">💵 To'lov kiritish</div><span class="mx" onclick="closeM()">✕</span></div>
+    ${c?.debt>0?`<div class="infobox">Mijoz: <b>${esc(c.name)}</b> · Qarz: <b class="r">${fmt(c.debt)} so'm</b></div>`:''}
+    <div class="fg">
+      <div class="field"><label>Mijoz</label><select id="pay-c">
+        <option value="">— Tanlang —</option>
+        ${CACHE.customers.map(cu=>`<option value="${cu.id}" ${cu.id===custId?'selected':''}>${esc(cu.name)}${(cu.debt||0)>0?' (Qarz: '+fmt(cu.debt)+')':''}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Sana</label><input type="date" id="pay-d" value="${td()}"></div>
+      <div class="field"><label>Summa (so'm)</label><input type="number" id="pay-a" placeholder="To'lov miqdori" min="0"></div>
+      <div class="field"><label>Usul</label><select id="pay-m">
+        <option value="CASH">💵 Naqd</option><option value="CARD">💳 Karta</option><option value="TRANSFER">🏦 Bank</option>
+      </select></div>
+      <div class="field full"><label>Izoh</label><input id="pay-n"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="savePayment('${custId||''}','${ivId||''}')">💾 To'lovni kiritish</button></div>`);
+}
+async function savePayment(custId,ivId){
+  const customerId=gV('pay-c')||custId;const amount=gP('pay-a');
+  if(!customerId){toast('❌ Mijozni tanlang');return;}if(amount<=0){toast('❌ Summani kiriting');return;}
+  try { await POST('/api/payments',{customerId,invoiceId:ivId||null,amount,method:gV('pay-m'),note:gV('pay-n'),date:gV('pay-d')}); closeM();renderDebts();await loadCaches();toast(`✅ To'lov: ${fmt(amount)} so'm`); } catch(e){toast('❌ '+e.message);}
+}
+async function delPayment(id){
+  if(!confirm("To'lovni o'chirish?"))return;
+  try { await DELETE('/api/payments/'+id); renderPayments();renderDebts(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+async function sendReminder(custId){
+  try { const r=await POST('/api/payments/remind/'+custId); toast(r.ok?'📱 Eslatma yuborildi!':'❌ TG xato'); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  INVENTORY & REPORTS
+// ═══════════════════════════════════════════
+async function renderInventory(){
+  setEl('inv-tbl',loading());setEl('inv-stats','');
+  const whId=gV('inv-wh');
+  try {
+    const data=await GET('/api/inventory'+(whId?`?warehouseId=${whId}`:''));
+    setEl('inv-stats',`
+      <div class="stat"><div class="sico">💰</div><div class="sval" style="color:var(--blue)">${fmt(data.totalValue)}</div><div class="slbl">JAMI QIYMAT</div></div>
+      <div class="stat"><div class="sico">📦</div><div class="sval">${data.positions}</div><div class="slbl">AKTIV POZITSIYALAR</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--red)"></div><div class="sico">⚠️</div><div class="sval r">${data.lowStock}</div><div class="slbl">KAM QOLDIQ</div></div>`);
+    if(!data.stock?.length){setEl('inv-tbl',empty('🗃️',"Qoldiqlar yo'q"));return;}
+    setEl('inv-tbl',`<table><thead><tr><th>Mahsulot</th><th>Kategoriya</th><th>Ombor</th><th class="tr">Qoldiq</th><th>Bir.</th><th class="tr">Tannarx</th><th class="tr">Qiymat</th><th>Status</th></tr></thead><tbody>
+    ${data.stock.map(s=>{const low=s.qty<(s.product?.minStock||0)&&(s.product?.minStock||0)>0;return`<tr>
+      <td class="bold">${esc(s.product?.name||'?')}</td><td>${catB(s.product?.cat||'RAW')}</td>
+      <td class="muted">${esc(s.warehouse?.name||'?')}</td>
+      <td class="tr mono ${low?'r':''}">${fmtQ(s.qty)}</td><td class="muted">${s.product?.unit||''}</td>
+      <td class="tr muted mono">${fmt(s.avgCost)}</td>
+      <td class="tr g mono">${fmt(s.qty*s.avgCost)}</td>
+      <td>${low?'<span class="badge b-r">⚠️ Kam</span>':'<span class="badge b-g">OK</span>'}</td></tr>`}).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('inv-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+
+async function renderStockReport(){
+  setEl('sr-tbl',loading());
+  try {
+    const data=await GET('/api/reports/stock');
+    setEl('sr-tbl',`<table><thead><tr><th>Mahsulot</th><th>Kategoriya</th><th>Ombor</th><th class="tr">Qoldiq</th><th>Bir.</th><th class="tr">Tannarx</th><th class="tr">Qiymat</th></tr></thead><tbody>
+    ${data.stock.map(s=>`<tr><td class="bold">${esc(s.product?.name||'?')}</td><td>${catB(s.product?.cat||'RAW')}</td>
+    <td class="muted">${esc(s.warehouse?.name||'?')}</td>
+    <td class="tr mono">${fmtQ(s.qty)}</td><td class="muted">${s.product?.unit||''}</td>
+    <td class="tr muted mono">${fmt(s.avgCost)}</td>
+    <td class="tr g mono">${fmt(s.qty*s.avgCost)}</td></tr>`).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('sr-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+
+async function renderSalesReport(){
+  const from=gV('rep-from'),to=gV('rep-to');if(!from||!to){toast('⚠️ Sanalarni tanlang');return;}
+  setEl('rep-stats',loading());
+  try {
+    const data=await GET(`/api/reports/sales?from=${from}&to=${to}`);
+    const s=data.summary;
+    setEl('rep-stats',`
+      <div class="stat"><div class="sglow" style="background:var(--green)"></div><div class="sico">💰</div><div class="sval g">${fmt(s.totalRev)}</div><div class="slbl">JAMI DAROMAD</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--blue)"></div><div class="sico">📊</div><div class="sval" style="color:var(--blue)">${fmt(s.totalCostV)}</div><div class="slbl">JAMI TANNARX</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--gold)"></div><div class="sico">📈</div><div class="sval g">${fmt(s.totalProfit)}</div><div class="slbl">SOF FOYDA</div></div>
+      <div class="stat"><div class="sglow" style="background:var(--yellow)"></div><div class="sico">💹</div><div class="sval y">${s.margin}%</div><div class="slbl">MARJA</div></div>`);
+    setEl('rep-prod-tbl', data.byProduct?.length
+      ? `<table><thead><tr><th>Mahsulot</th><th class="tr">Miqdor</th><th class="tr">Daromad</th><th class="tr">Foyda</th></tr></thead><tbody>
+         ${data.byProduct.map(p=>`<tr><td class="bold">${esc(p.product?.name||'?')}</td><td class="tr muted">${fmtQ(p.qty)}</td>
+         <td class="tr g">${fmt(p.revenue)}</td><td class="tr g">+${fmt(p.profit)}</td></tr>`).join('')}</tbody></table>`
+      : empty('📊',"Ma'lumot yo'q"));
+    setEl('rep-daily-tbl', data.byDay?.length
+      ? `<table><thead><tr><th>Sana</th><th class="tr">Daromad</th><th class="tr">Foyda</th><th class="tc">Faktura</th></tr></thead><tbody>
+         ${data.byDay.map(d=>`<tr><td class="muted">${fD(d.date)}</td><td class="tr g">${fmt(d.revenue)}</td>
+         <td class="tr g">+${fmt(d.profit)}</td><td class="tc muted">${d.count}</td></tr>`).join('')}</tbody></table>`
+      : empty('📅',"Ma'lumot yo'q"));
+  } catch(e){setEl('rep-stats',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+
+// ═══════════════════════════════════════════
+//  USERS
+// ═══════════════════════════════════════════
+async function renderUsers(){
+  setEl('users-tbl',loading());
+  try {
+    const list=await GET('/api/users');
+    const rBadge={ADMIN:'<span class="badge b-o">Admin</span>',TECHNOLOG:'<span class="badge b-b">Texnolog</span>',SALES:'<span class="badge b-g">Sotuv</span>',CEO:'<span class="badge b-gold">CEO</span>'};
+    setEl('users-tbl',`<table><thead><tr><th>Ism</th><th>Email</th><th>Rol</th><th></th></tr></thead><tbody>
+    ${list.map(u=>`<tr><td class="bold">${esc(u.name)}</td><td class="muted mono">${esc(u.email)}</td>
+    <td>${rBadge[u.role]||u.role}</td>
+    <td><div class="acts"><button class="btn bg bxs" onclick="openUserModal('${u.id}','${esc(u.name)}','${u.role}')">✏️</button>
+    ${u.id!==CU?.id?`<button class="btn bred bxs" onclick="delUser('${u.id}','${esc(u.name)}')">🗑</button>`:''}</div></td></tr>`).join('')}
+    </tbody></table>`);
+  } catch(e){setEl('users-tbl',`<div class="api-err">❌ ${e.message}</div>`);}
+}
+function openUserModal(id,name='',role='SALES'){
+  showM(`<div class="mhead"><div class="mtitle">${id?'Foydalanuvchi tahrirlash':'Yangi foydalanuvchi'}</div><span class="mx" onclick="closeM()">✕</span></div>
+    <div class="fg">
+      <div class="field"><label>Ism</label><input id="um-n" value="${esc(name)}"></div>
+      <div class="field"><label>Email</label><input id="um-e" type="email" ${id?'readonly':''}></div>
+      <div class="field"><label>Rol</label><select id="um-r">
+        <option value="ADMIN" ${role==='ADMIN'?'selected':''}>Admin</option>
+        <option value="TECHNOLOG" ${role==='TECHNOLOG'?'selected':''}>Texnolog</option>
+        <option value="SALES" ${role==='SALES'?'selected':''}>Sotuv</option>
+        <option value="CEO" ${role==='CEO'?'selected':''}>CEO</option>
+      </select></div>
+      <div class="field"><label>Parol ${id?'(bo\'sh=o\'zgarmaydi)':''}</label><input id="um-p" type="password" placeholder="••••••"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg" onclick="closeM()">Bekor</button><button class="btn bp" onclick="saveUser('${id||''}')">💾 Saqlash</button></div>`);
+}
+async function saveUser(id){
+  const name=gV('um-n').trim();if(!name){toast('❌ Ism kerak');return;}
+  const body={name,role:gV('um-r')};
+  if(gV('um-p'))body.password=gV('um-p');
+  if(!id){body.email=gV('um-e').trim();if(!body.email){toast('❌ Email kerak');return;}if(!body.password){toast('❌ Parol kerak');return;}}
+  try { id?await PUT('/api/users/'+id,body):await POST('/api/users',body); closeM();renderUsers();toast('✅ Saqlandi'); } catch(e){toast('❌ '+e.message);}
+}
+async function delUser(id,name){
+  if(!confirm(`"${name}" o'chirish?`))return;
+  try { await DELETE('/api/users/'+id); renderUsers(); toast("🗑 O'chirildi"); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════════
+function renderSettings(){
+  const u=document.getElementById('cfg-api');if(u){u.value=API_URL;}
+  // TG settings load
+  GET('/api/settings').then(s=>{
+    if(document.getElementById('tg-token'))document.getElementById('tg-token').value=s.TG_TOKEN||'';
+    if(document.getElementById('tg-chat'))document.getElementById('tg-chat').value=s.TG_DEFAULT_CHAT||'';
+  }).catch(()=>{});
+}
+async function testConnection(){
+  const st=document.getElementById('conn-status');st.textContent='Tekshirilmoqda...';
+  try { const r=await GET('/'); st.textContent=`✅ Ulandi! (${r.app} v${r.version})`; } catch(e){st.textContent='❌ Ulanmadi: '+e.message;}
+}
+async function saveTgSettings(){
+  try {
+    await POST('/api/settings',{TG_TOKEN:gV('tg-token'),TG_DEFAULT_CHAT:gV('tg-chat')});
+    toast('✅ TG sozlamalari saqlandi');document.getElementById('tg-status').textContent='✅ Saqlandi';
+  } catch(e){toast('❌ '+e.message);}
+}
+async function testTgBot(){
+  const chatId=gV('tg-chat');if(!chatId){toast('❌ Chat ID kerak');return;}
+  try { const r=await POST('/api/settings/test-bot',{chatId}); toast(r.ok?'✅ Bot ishlayapti!':'❌ Bot xato'); } catch(e){toast('❌ '+e.message);}
+}
+
+// ═══════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════
+window.addEventListener('load',()=>{
+  // API URL ni yuklash
+  API_URL=localStorage.getItem('meaterp_api')||'';
+  if(document.getElementById('api-url-input'))document.getElementById('api-url-input').value=API_URL;
+  if(document.getElementById('api-url-label')&&API_URL)document.getElementById('api-url-label').textContent=`🔗 ${API_URL}`;
+
+  // Agar token bor bo'lsa avtomatik kirish
+  TOKEN=localStorage.getItem('meaterp_token')||'';
+  if(TOKEN&&API_URL){
+    GET('/api/auth/me').then(user=>{
+      CU=user;
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('app').style.display='flex';
+      document.getElementById('unm').textContent=user.name;
+      document.getElementById('url').textContent=user.role;
+      const av=document.getElementById('uav');av.textContent=user.name[0];
+      av.style.background=ROLE_COLORS[user.role];av.style.color=ROLE_TC[user.role];
+      loadCaches().then(()=>{buildSidebar();goPage(ROLE_HOME[user.role]||'dashboard');initDateFields();});
+    }).catch(()=>{TOKEN='';localStorage.removeItem('meaterp_token');});
+  }
+});
+</script>
+</body>
+</html>

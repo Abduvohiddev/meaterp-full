@@ -1,0 +1,380 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── USERS ───────────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(SALES)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases  Purchase[]
+  slaughters Slaughter[]
+  batches    Batch[]
+  transfers  Transfer[]
+  invoices   Invoice[]
+  payments   Payment[]
+  invChecks  InventoryCheck[]
+}
+
+enum UserRole {
+  ADMIN
+  TECHNOLOG
+  SALES
+  CEO
+}
+
+// ─── DEALERS ──────────────────────────────────────
+model Dealer {
+  id         String   @id @default(cuid())
+  name       String
+  phone      String?
+  region     String?
+  commission Float    @default(0)
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  customers Customer[]
+}
+
+// ─── PRODUCTS ─────────────────────────────────────
+model Product {
+  id       String      @id @default(cuid())
+  name     String
+  cat      ProductCat
+  unit     String      @default("KG")
+  cost     Float       @default(0)
+  price    Float       @default(0)
+  minStock Float       @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  stock        Stock[]
+  purchaseItems PurchaseItem[]
+  slaughterOuts SlaughterOut[]
+  batchItems   BatchItem[]
+  bomItems     BomItem[]  @relation("BomItemInput")
+  bom          Bom?       @relation("BomProduct")
+  transferItems TransferItem[]
+  invoiceItems  InvoiceItem[]
+  invChecks     InventoryCheck[]
+}
+
+enum ProductCat {
+  LIVE
+  RAW
+  SEMI
+  FINISHED
+  PACKAGING
+}
+
+// ─── WAREHOUSES ───────────────────────────────────
+model Warehouse {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  stock         Stock[]
+  purchaseItems  PurchaseItem[]
+  slaughterIns   Slaughter[]    @relation("SlaughterInWH")
+  slaughterOuts  Slaughter[]    @relation("SlaughterOutWH")
+  batchItems     BatchItem[]
+  transfersFrom  Transfer[]     @relation("TransferFrom")
+  transfersTo    Transfer[]     @relation("TransferTo")
+  invoices       Invoice[]
+  invChecks      InventoryCheck[]
+}
+
+// ─── STOCK (Warehouse inventory) ──────────────────
+model Stock {
+  id        String    @id @default(cuid())
+  product   Product   @relation(fields: [productId], references: [id])
+  productId String
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id])
+  warehouseId String
+  qty       Float     @default(0)
+  avgCost   Float     @default(0)
+  updatedAt DateTime  @updatedAt
+
+  @@unique([productId, warehouseId])
+}
+
+// ─── SUPPLIERS ────────────────────────────────────
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  address   String?
+  inn       String?
+  createdAt DateTime @default(now())
+
+  purchases Purchase[]
+}
+
+// ─── CUSTOMERS ────────────────────────────────────
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  address   String?
+  tgChatId  String?
+  dealer    Dealer?  @relation(fields: [dealerId], references: [id])
+  dealerId  String?
+  createdAt DateTime @default(now())
+
+  invoices Invoice[]
+  payments Payment[]
+}
+
+// ─── PURCHASES (Kirim) ────────────────────────────
+model Purchase {
+  id         String   @id @default(cuid())
+  num        String   @unique
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  supplierId String?
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  date       DateTime
+  total      Float    @default(0)
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  items PurchaseItem[]
+}
+
+model PurchaseItem {
+  id          String    @id @default(cuid())
+  purchase    Purchase  @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  purchaseId  String
+  product     Product   @relation(fields: [productId], references: [id])
+  productId   String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  warehouseId String
+  qty         Float
+  unitPrice   Float
+  total       Float
+}
+
+// ─── SLAUGHTER (1-Bosqich: Sochish) ──────────────
+model Slaughter {
+  id          String    @id @default(cuid())
+  num         String    @unique
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+  inputProduct Product  @relation("SlaughterInWH", fields: [inputProductId], references: [id])
+  inputProductId String
+  inputWh     Warehouse? @relation("SlaughterInWH", fields: [inputWhId], references: [id])
+  inputWhId   String?
+  inputQty    Float
+  inputCost   Float     @default(0)
+  outWh       Warehouse @relation("SlaughterOutWH", fields: [outWhId], references: [id])
+  outWhId     String
+  date        DateTime
+  notes       String?
+  createdAt   DateTime  @default(now())
+
+  outputs SlaughterOut[]
+}
+
+model SlaughterOut {
+  id          String    @id @default(cuid())
+  slaughter   Slaughter @relation(fields: [slaughterId], references: [id], onDelete: Cascade)
+  slaughterId String
+  product     Product   @relation(fields: [productId], references: [id])
+  productId   String
+  qty         Float
+}
+
+// ─── BOM (Retseptlar) ─────────────────────────────
+model Bom {
+  id        String  @id @default(cuid())
+  name      String
+  product   Product @relation("BomProduct", fields: [productId], references: [id])
+  productId String  @unique
+  outputUnit String @default("KG")
+  outputQty Float   @default(1)
+  createdAt DateTime @default(now())
+
+  items BomItem[]
+  batches Batch[]
+}
+
+model BomItem {
+  id        String  @id @default(cuid())
+  bom       Bom     @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  bomId     String
+  input     Product @relation("BomItemInput", fields: [inputId], references: [id])
+  inputId   String
+  qty       Float
+}
+
+// ─── PRODUCTION (2-Bosqich: Ishlab chiqarish) ─────
+model Batch {
+  id         String      @id @default(cuid())
+  num        String      @unique
+  user       User        @relation(fields: [userId], references: [id])
+  userId     String
+  bom        Bom?        @relation(fields: [bomId], references: [id])
+  bomId      String?
+  mode       BatchMode   @default(BOM)
+  status     BatchStatus @default(PLANNED)
+  totalCost  Float       @default(0)
+  date       DateTime
+  notes      String?
+  createdAt  DateTime    @default(now())
+
+  items BatchItem[]
+}
+
+enum BatchMode {
+  BOM
+  MANUAL
+}
+
+enum BatchStatus {
+  PLANNED
+  COMPLETED
+}
+
+model BatchItem {
+  id          String    @id @default(cuid())
+  batch       Batch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  batchId     String
+  product     Product   @relation(fields: [productId], references: [id])
+  productId   String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  warehouseId String
+  isOutput    Boolean   @default(false)
+  planned     Float     @default(0)
+  actual      Float     @default(0)
+  unitCost    Float     @default(0)
+}
+
+// ─── TRANSFERS ────────────────────────────────────
+model Transfer {
+  id        String         @id @default(cuid())
+  num       String         @unique
+  fromWh    Warehouse      @relation("TransferFrom", fields: [fromWhId], references: [id])
+  fromWhId  String
+  toWh      Warehouse      @relation("TransferTo", fields: [toWhId], references: [id])
+  toWhId    String
+  user      User           @relation(fields: [userId], references: [id])
+  userId    String
+  status    TransferStatus @default(PENDING)
+  date      DateTime
+  notes     String?
+  createdAt DateTime       @default(now())
+
+  items TransferItem[]
+}
+
+enum TransferStatus {
+  PENDING
+  COMPLETED
+}
+
+model TransferItem {
+  id         String   @id @default(cuid())
+  transfer   Transfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  transferId String
+  product    Product  @relation(fields: [productId], references: [id])
+  productId  String
+  qty        Float
+}
+
+// ─── INVOICES (Sotuvlar) ──────────────────────────
+model Invoice {
+  id        String      @id @default(cuid())
+  num       String      @unique
+  customer  Customer?   @relation(fields: [customerId], references: [id])
+  customerId String?
+  user      User        @relation(fields: [userId], references: [id])
+  userId    String
+  warehouse Warehouse   @relation(fields: [warehouseId], references: [id])
+  warehouseId String
+  payType   PayType     @default(CASH)
+  total     Float       @default(0)
+  cost      Float       @default(0)
+  date      DateTime
+  notes     String?
+  createdAt DateTime    @default(now())
+
+  items    InvoiceItem[]
+  payments Payment[]
+}
+
+enum PayType {
+  CASH
+  CARD
+  CREDIT
+}
+
+model InvoiceItem {
+  id         String   @id @default(cuid())
+  invoice    Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoiceId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  productId  String
+  qty        Float
+  unitPrice  Float
+  unitCost   Float    @default(0)
+  total      Float
+  profit     Float    @default(0)
+}
+
+// ─── PAYMENTS ─────────────────────────────────────
+model Payment {
+  id         String        @id @default(cuid())
+  customer   Customer      @relation(fields: [customerId], references: [id])
+  customerId String
+  invoice    Invoice?      @relation(fields: [invoiceId], references: [id])
+  invoiceId  String?
+  user       User          @relation(fields: [userId], references: [id])
+  userId     String
+  amount     Float
+  method     PaymentMethod @default(CASH)
+  note       String?
+  date       DateTime
+  createdAt  DateTime      @default(now())
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+}
+
+// ─── INVENTORY CHECKS ─────────────────────────────
+model InventoryCheck {
+  id          String    @id @default(cuid())
+  product     Product   @relation(fields: [productId], references: [id])
+  productId   String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  warehouseId String
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+  oldQty      Float
+  newQty      Float
+  diff        Float
+  note        String?
+  date        DateTime
+  createdAt   DateTime  @default(now())
+}
+
+// ─── SETTINGS ─────────────────────────────────────
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}

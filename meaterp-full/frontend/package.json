@@ -1,0 +1,11 @@
+{
+  "name": "meaterp-frontend",
+  "version": "1.0.0",
+  "description": "MeatERP Frontend",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
